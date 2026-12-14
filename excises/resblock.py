@@ -1,10 +1,11 @@
-from torch import *
-import  torch.nn  as nn
-import torch.nn.functional as F
-import torch.utils
+import torch
+from torch import nn
+from torch.nn import functional as F
+
 
 class ResBlk(nn.Module):
-    def __init__(self,ch_in, ch_out):
+    def __init__(self, ch_in, ch_out):
+        super().__init__()
         self.conv1 = nn.Conv2d(ch_in,ch_out,kernel_size=3,stride=1,padding=1)
         self.bn1 = nn.BatchNorm2d(ch_out)
         self.conv2 = nn.Conv2d(ch_out,ch_out,kernel_size=3,stride=1,padding=1)
@@ -21,32 +22,27 @@ class ResBlk(nn.Module):
     def forward(self, x):
         out = F.relu(self.bn1(self.conv1(x)))
         out = self.bn2(self.conv2(out))
-        out = self.extra+out
-        return out
+        return self.extra(x) + out
 
-class MyLinear(nn.Moudle):
 
+class MyLinear(nn.Module):
     def __init__(self, inp, outp):
-        super(MyLinear,self).__init__()
-
-        # requires_grad = True
-        self.w = nn.Parameter(randn(outp, inp))  # 使用nn.Parameter 方法 可以使 上面的向量自动加到nn
-        self.b = nn.Parameter(randn(outp)) # 吧需要的信息需要梯度为True   ，
+        super().__init__()
+        self.w = nn.Parameter(torch.randn(outp, inp))
+        self.b = nn.Parameter(torch.randn(outp))
 
     def forward(self, x):
-        x = x @ self.w.t()+self.b
-        return x
+        return x @ self.w.t() + self.b
 
 
+def make_mnist_loader(batch_size, root="../data"):
+    """仅在显式调用时加载本地 MNIST；导入网络层不需要 torchvision 或数据集。"""
+    from torchvision import datasets, transforms
 
-# 旋转操作
-train_loader = torch.utils.data.Dataloader(
-    dataset.MNIST("../data",train=True,download=True,
-                  transform = transforms.Compose([
-                      transforms.RandomHorizotalFlip(),
-                      transforms.RandomVerticalFlip(),
-                      transforms.ToTensor(),
-                      # transforms.Normalize
-                  ])),
-    batch_zize = batch_size,shuffle = True)
-)
+    transform = transforms.Compose([
+        transforms.RandomHorizontalFlip(),
+        transforms.RandomVerticalFlip(),
+        transforms.ToTensor(),
+    ])
+    dataset = datasets.MNIST(root, train=True, transform=transform, download=False)
+    return torch.utils.data.DataLoader(dataset, batch_size=batch_size, shuffle=True)
