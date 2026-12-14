@@ -23,18 +23,7 @@ class QLearning:
     
     def check_state_exist(self,state):
         if state not in self.q_table.index:
-            # 插入一組全0 的數據
-            # self.q_table = self.q_table.append(
-            #     pd.Series([0]*len(self.actions),index = self.q_table.columns, name=state,)
-            # )
-            # 插入一组全 0 数据
-            self.q_table = self.q_table.append(
-                pd.Series(
-                    [0] * len(self.actions),
-                    index=self.q_table.columns,
-                    name=state,
-                )
-            )
+            self.q_table.loc[state] = np.zeros(len(self.actions), dtype=np.float32)
         
     #  根據 state 來選擇 action
     def choose_action(self,state):
